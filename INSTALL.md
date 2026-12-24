@@ -74,9 +74,9 @@ pack, install the build extra in the existing Agile MCP venv first:
 Use `-Transports stdio` (default) or `-Transports http` to build one pack.
 Portable builds require 64-bit x86 Windows and Python. An HTTP-only build
 does not need the server venv or PyInstaller. `-Out` changes the output
-parent directory; the default is `dist`. Move existing pack outputs aside
-or choose a new directory before rebuilding. The builder never overwrites a
-pack someone may have configured locally.
+parent directory; the default is `dist`. Rerun the same command to replace
+a generated pack folder and ZIP. If the folder was edited or no longer
+matches its ZIP, move both aside or choose another output directory.
 
 | Pack directory and ZIP | Contents | Install |
 | --- | --- | --- |

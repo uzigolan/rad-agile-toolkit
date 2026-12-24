@@ -7,10 +7,12 @@ import os
 import platform
 import runpy
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = "windows-amd64"
@@ -96,6 +98,49 @@ def build_pack(transport: str, out: Path, build_dir: Path) -> None:
     (out / "README.md").write_text(f"# Agile MCP {transport} pack\n\n{instructions}", encoding="utf-8")
 
 
+def is_link(path: Path) -> bool:
+    info = path.lstat()
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def matches_previous_build(directory: Path, archive: Path, transport: str) -> bool:
+    if not directory.is_dir() or not archive.is_file() or is_link(directory) or is_link(archive):
+        return False
+    prefix = directory.name + "/"
+    try:
+        with ZipFile(archive) as previous:
+            manifest = json.loads(previous.read(prefix + "pack.json"))
+            if (not isinstance(manifest, dict) or manifest.get("transports") != [transport]
+                    or manifest.get("mcps") != [f"{transport}.json"]):
+                return False
+            expected = set(previous.namelist())
+            actual = {prefix}
+            pending = [directory]
+            while pending:
+                for path in pending.pop().iterdir():
+                    if is_link(path):
+                        return False
+                    name = prefix + path.relative_to(directory).as_posix()
+                    if path.is_dir():
+                        actual.add(name + "/")
+                        pending.append(path)
+                    elif path.is_file() and name in expected:
+                        actual.add(name)
+                        with path.open("rb") as local, previous.open(name) as original:
+                            for chunk in iter(lambda: original.read(1024 * 1024), b""):
+                                if local.read(len(chunk)) != chunk:
+                                    return False
+                            if local.read(1):
+                                return False
+                    else:
+                        return False
+            return actual == expected
+    except (BadZipFile, KeyError, ValueError):
+        return False
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "dist", help="parent directory for packs and ZIPs")
@@ -107,10 +152,6 @@ def main() -> None:
 
     out = args.out.resolve()
     names = [f"pack_{transport}" for transport in transports]
-    for name in names:
-        for output in (out / name, out / f"{name}.zip"):
-            if output.exists() or output.is_symlink():
-                parser.error(f"output already exists: {output}. Move it aside or choose another --out directory.")
 
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="agile-build-", dir=out) as temp:
@@ -118,13 +159,26 @@ def main() -> None:
         for transport, name in zip(transports, names):
             build_pack(transport, stage / name, stage / "freeze")
             shutil.make_archive(str(stage / name), "zip", stage, name)
+        previous = set()
+        for transport, name in zip(transports, names):
+            directory = out / name
+            archive = out / f"{name}.zip"
+            if any(os.path.lexists(output) for output in (directory, archive)):
+                if not matches_previous_build(directory, archive, transport):
+                    parser.error(
+                        f"existing output is incomplete or differs from its ZIP: {directory}. "
+                        "Move the folder and ZIP aside or use another --out directory."
+                    )
+                previous.add(name)
         for name in names:
-            shutil.copytree(stage / name, out / name)
-            archive = f"{name}.zip"
-            with (stage / archive).open("rb") as source, (out / archive).open("xb") as destination:
-                shutil.copyfileobj(source, destination)
-            print(f"Built {out / name}")
-            print(f"Built {out / archive}")
+            directory = out / name
+            archive = out / f"{name}.zip"
+            if name in previous:
+                shutil.rmtree(directory)
+            shutil.copytree(stage / name, directory)
+            (stage / archive.name).replace(archive)
+            print(f"Built {directory}")
+            print(f"Built {archive}")
 
 
 if __name__ == "__main__":

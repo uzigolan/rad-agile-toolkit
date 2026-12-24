@@ -37,11 +37,17 @@ class PackTests(unittest.TestCase):
                     "url": "https://mcp.example.com/mcp",
                     "headers": {"Authorization": "<AGILE_MCP_HTTP_TOKEN>"},
                 })
-                (pack / "preserve.txt").write_text("existing output", encoding="utf-8")
+            subprocess.run(command, check=True, capture_output=True)
+            with ZipFile(out / "pack_http.zip") as archive:
+                self.assertIsNone(archive.testzip())
+
+            (pack / "preserve.txt").write_text("existing output", encoding="utf-8")
+            rebuilt = (out / "pack_http.zip").read_bytes()
             duplicate = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(duplicate.returncode, 0)
-            self.assertIn("output already exists", duplicate.stderr)
+            self.assertIn("differs from its ZIP", duplicate.stderr)
             self.assertEqual((pack / "preserve.txt").read_text(encoding="utf-8"), "existing output")
+            self.assertEqual((out / "pack_http.zip").read_bytes(), rebuilt)
 
     def test_portable_config_is_seeded_once_in_local_app_data(self):
         with tempfile.TemporaryDirectory() as directory:
