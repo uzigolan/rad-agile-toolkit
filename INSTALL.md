@@ -42,7 +42,7 @@ To start the MCP in the foreground, run this PowerShell command from the reposit
 .\scripts\run-agile-mcp.ps1
 ```
 
-The server waits for MCP messages on stdin. It does not open an HTTP port, and VS Code starts its own server rather than connecting to this terminal. Press Ctrl+C to stop it.
+The startup message prints the active `.env` path on stderr, without showing its contents. Edit that file and restart the server to apply changes. The server waits for MCP messages on stdin. It does not open an HTTP port, and VS Code starts its own server rather than connecting to this terminal. Press Ctrl+C to stop it.
 
 To make one live lookup from the terminal, use the included Python client instead; it starts and stops its own MCP process. Replace `YOUR_PART_NUMBER` with a part you can read:
 
@@ -98,7 +98,9 @@ agentpack pack import "C:\path\to\pack_stdio" -n agile-mcp
 Start the installed portable MCP once to create
 `%LOCALAPPDATA%\Agile-MCP\.env`. Set the [Agile connection variables](#2-configure-the-local-agile-connection)
 there, then restart the MCP. The runtime preserves this per-user file on
-subsequent launches. `AGILE_MCP_ENV_FILE` can override its path.
+subsequent launches. `AGILE_MCP_ENV_FILE` can override its path. If you're
+not sure which file to edit, check the MCP client's startup logs for
+`Agile MCP configuration file:`.
 
 ## Run the remote MCP
 

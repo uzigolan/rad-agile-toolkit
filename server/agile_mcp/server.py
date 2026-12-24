@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -15,12 +16,16 @@ mcp = FastMCP(
 register_parts_tools(mcp)
 
 
-def load_config() -> None:
-    load_dotenv(os.environ.get("AGILE_MCP_ENV_FILE") or Path(__file__).resolve().parents[1] / ".env")
+def load_config() -> Path:
+    override = os.environ.get("AGILE_MCP_ENV_FILE")
+    path = Path(override).resolve() if override else Path(__file__).resolve().parents[1] / ".env"
+    load_dotenv(path)
+    return path
 
 
 def main() -> None:
-    load_config()
+    config = load_config()
+    print(f"Agile MCP configuration file: {config} (edit it and restart the MCP to apply changes).", file=sys.stderr)
     mcp.run(transport="stdio", show_banner=False)
 
 

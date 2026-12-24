@@ -1,4 +1,5 @@
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -113,6 +114,24 @@ class AgileSOAPTests(unittest.TestCase):
 
 
 class StdioTests(unittest.TestCase):
+    def test_startup_reports_the_active_config_path_only_on_stderr(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory).resolve() / "local config.env"
+            config.write_text("AGILE_PASSWORD=secret-placeholder\n", encoding="utf-8")
+            output = subprocess.run(
+                [sys.executable, "-X", "utf8", "-m", "agile_mcp.server"],
+                env=dict(os.environ, AGILE_MCP_ENV_FILE=config.name),
+                cwd=directory,
+                input="",
+                capture_output=True,
+                encoding="utf-8",
+                timeout=20,
+                check=True,
+            )
+        self.assertIn(f"Agile MCP configuration file: {config}", output.stderr)
+        self.assertNotIn("secret-placeholder", output.stderr)
+        self.assertEqual(output.stdout, "")
+
     def test_legacy_client_discovers_tool_and_rejects_cleartext_endpoint(self):
         root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {

@@ -75,7 +75,8 @@ def build_pack(transport: str, out: Path, build_dir: Path) -> None:
             "Import the extracted pack directory with `agentpack pack import PATH`.\n\n"
             "On first start, the runtime creates `%LOCALAPPDATA%\\Agile-MCP\\.env` from\n"
             "`config/.env.example` if it does not exist. Configure Agile there, then restart\n"
-            "the MCP. The target does not need Python.\n"
+            "the MCP. The startup logs show the active configuration path. The target does\n"
+            "not need Python.\n"
         )
     else:
         entry = {
