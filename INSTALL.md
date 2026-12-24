@@ -61,6 +61,83 @@ git pull --ff-only
 .\scripts\install\install-agile-mcp-copilot-vscode.ps1
 ```
 
+## Build AgentPack distributions
+
+Run the PowerShell pack builder from the repository root. For the portable
+pack, install the build extra in the existing Agile MCP venv first:
+
+```powershell
+.\server\.venv\Scripts\python.exe -m pip install -e ".\server[pack]"
+.\scripts\install\pack\build-pack.ps1 -Transports stdio,http
+```
+
+Use `-Transports stdio` (default) or `-Transports http` to build one pack.
+Portable builds require 64-bit x86 Windows and Python. An HTTP-only build
+does not need the server venv or PyInstaller. `-Out` changes the output
+parent directory; the default is `dist`. Move existing pack outputs aside
+or choose a new directory before rebuilding. The builder never overwrites a
+pack someone may have configured locally.
+
+| Pack directory and ZIP | Contents | Install |
+| --- | --- | --- |
+| `dist\pack_stdio` / `dist\pack_stdio.zip` | Skill, `mcps\stdio.json`, bundled Windows runtime, and a config template | Import the directory with `agentpack pack import`. The target does not need Python. |
+| `dist\pack_http` / `dist\pack_http.zip` | Skill and `mcps\http.json` with an example URL and secret-token placeholder | Import the skill and remote MCP definition separately. The target connects to an existing MCP service. |
+
+Both include `pack.json`, `VERSION`, and a short README. Neither includes a
+local `.env`, a live Agile URL, or credentials. The portable MCP definition
+uses `${packageRoot}` rather than a checkout path so AgentPack can resolve
+it at install time.
+
+In AgentPack, initialize the intended package first. Then import from the
+pack directory, not the ZIP (extract the ZIP if needed):
+
+```powershell
+agentpack pack import "C:\path\to\pack_stdio" -n agile-mcp
+```
+
+Start the installed portable MCP once to create
+`%LOCALAPPDATA%\Agile-MCP\.env`. Set the [Agile connection variables](#2-configure-the-local-agile-connection)
+there, then restart the MCP. The runtime preserves this per-user file on
+subsequent launches. `AGILE_MCP_ENV_FILE` can override its path.
+
+## Run the remote MCP
+
+Install the Python server on a machine that can reach Agile and configure
+its local `server\.env` as above. In that file set `AGILE_MCP_HTTP_TOKEN` to
+a separate random token (for example, generate one locally with
+`python -c "import secrets; print(secrets.token_urlsafe(32))"`). Do not reuse
+the upstream Agile password or put the token in a pack.
+
+On Windows, start the HTTP backend from the server checkout:
+
+```powershell
+.\server\.venv\Scripts\python.exe -m agile_mcp.http_server
+```
+
+On Linux, install the same server package in a venv, activate it, and run
+`python -m agile_mcp.http_server`.
+
+The backend serves **Streamable HTTP** on loopback `127.0.0.1:8000` at `/mcp`.
+For remote access, configure a trusted HTTPS reverse proxy on the same host
+to forward `/mcp` to that backend, preserving `Authorization` and using
+`127.0.0.1:8000` as the upstream `Host`. Keep the backend port private.
+Requests require `Authorization: Bearer <token>`. All clients use the same
+read-only Agile account configured on that server, so give the MCP token
+only to users authorized to see that account's data.
+
+Set the deployed **MCP** URL in a local copy of `pack_http\mcps\http.json`,
+but keep the `Authorization` placeholder intact so AgentPack imports it as
+a user-supplied secret. Then import into an initialized AgentPack package:
+
+```powershell
+agentpack skill import "C:\path\to\pack_http\skills" -n agile-mcp-remote
+agentpack mcp import "C:\path\to\pack_http\mcps\http.json" -n agile-mcp-remote
+```
+
+Supply the MCP token in your client at install or run time. AgentPack's
+Authorization secret takes the raw token, not the `Bearer ` prefix. Do not
+give client users the upstream Agile credentials.
+
 ## Manual setup
 
 From the repository root:

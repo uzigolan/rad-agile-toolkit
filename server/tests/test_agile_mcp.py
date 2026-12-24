@@ -8,9 +8,11 @@ from xml.etree.ElementTree import fromstring
 
 import httpx
 from fastmcp import Client
+from starlette.testclient import TestClient
 
 from agile_client import AgileError, AgileMCP
 from agile_mcp.client import BUSINESS, SOAP, TABLE, WSSE, AgileClient
+from agile_mcp.http_server import make_http_app
 from agile_mcp.runtime import AgileAPIError, AgileSettings
 from agile_mcp.server import mcp
 
@@ -122,6 +124,28 @@ class StdioTests(unittest.TestCase):
                 mcp.call("agile_part_info", part="IC-1", download="none", where_used=False)
             with self.assertRaises(AgileError):
                 mcp.call("agile_part_info", part="IC-1", where_used=True)
+
+
+class HttpTransportTests(unittest.TestCase):
+    def test_remote_endpoint_requires_bearer_token_before_tool_discovery(self):
+        token = "fixture-token-for-tests-only-123456"
+        headers = {"Accept": "application/json, text/event-stream"}
+        request = {"jsonrpc": "2.0", "method": "tools/list", "id": 1}
+        with TestClient(make_http_app(token), base_url="http://127.0.0.1:8000") as client:
+            for value in ("", "Bearer wrong", f"Basic {token}"):
+                with self.subTest(value=value):
+                    auth = {"Authorization": value} if value else {}
+                    response = client.post("/mcp", headers={**headers, **auth}, json=request)
+                    self.assertEqual(response.status_code, 401)
+            response = client.post(
+                "/mcp", headers={**headers, "Authorization": f"Bearer {token}"}, json=request,
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual([tool["name"] for tool in response.json()["result"]["tools"]], ["agile_part_info"])
+
+    def test_remote_endpoint_fails_closed_without_a_token(self):
+        with self.assertRaisesRegex(ValueError, "AGILE_MCP_HTTP_TOKEN"):
+            make_http_app("")
 
 
 class ToolResultTests(unittest.IsolatedAsyncioTestCase):

@@ -15,8 +15,12 @@ mcp = FastMCP(
 register_parts_tools(mcp)
 
 
-def main() -> None:
+def load_config() -> None:
     load_dotenv(os.environ.get("AGILE_MCP_ENV_FILE") or Path(__file__).resolve().parents[1] / ".env")
+
+
+def main() -> None:
+    load_config()
     mcp.run(transport="stdio", show_banner=False)
 
 

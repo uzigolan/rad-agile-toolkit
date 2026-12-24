@@ -5,11 +5,16 @@ description = "Read-only MCP server for Oracle Agile PLM"
 requires-python = ">=3.10"
 dependencies = [
     "defusedxml>=0.7,<1",
-    "fastmcp>=2.0,<5",
+    "fastmcp>=3.4.6,<5",
     "httpx>=0.27,<1",
     "python-dotenv>=1.0,<2",
+    "starlette>=0.37,<2",
     "typing-extensions>=4.8,<5",
+    "uvicorn>=0.30,<1",
 ]
+
+[project.optional-dependencies]
+pack = ["pyinstaller>=6,<7"]
 
 [project.scripts]
 agile-mcp = "agile_mcp.server:main"

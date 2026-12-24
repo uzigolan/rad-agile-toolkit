@@ -41,6 +41,17 @@ The result includes part fields and manufacturer rows. This release does not
 support downloads, where-used lookups, or changes to Agile. See the
 [API mapping](docs/api-groups.md) for field configuration and live verification status.
 
+## Build a pack
+
+```powershell
+.\server\.venv\Scripts\python.exe -m pip install -e ".\server[pack]"
+.\scripts\install\pack\build-pack.ps1 -Transports stdio,http
+```
+
+Builds a portable Windows stdio pack and a separate remote MCP definition
+pack for AgentPack. See [build requirements and import steps](INSTALL.md#build-agentpack-distributions)
+and [remote deployment](INSTALL.md#run-the-remote-mcp).
+
 ## Tests
 
 ```powershell
