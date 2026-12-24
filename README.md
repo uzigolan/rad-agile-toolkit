@@ -50,7 +50,8 @@ support downloads, where-used lookups, or changes to Agile. See the
 
 Builds a portable Windows stdio pack and a separate remote MCP definition
 pack for AgentPack. See [build requirements and import steps](INSTALL.md#build-agentpack-distributions)
-and [remote deployment](INSTALL.md#run-the-remote-mcp).
+and [remote deployment](INSTALL.md#run-the-remote-mcp). For end users installing
+the portable pack in Claude Desktop, share [docs/install-claude.html](docs/install-claude.html).
 
 ## Tests
 

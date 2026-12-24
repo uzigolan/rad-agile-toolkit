@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAD Agile Toolkit – Install in Claude Desktop</title>
+<style>
+  :root { --accent: #0b5cad; --bg: #f6f8fa; --border: #d0d7de; --warn: #fff8e1; --warn-border: #e0b400; }
+  body { font-family: "Segoe UI", Arial, sans-serif; line-height: 1.55; color: #1f2328; max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { color: var(--accent); margin-bottom: 4px; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 40px; }
+  .subtitle { color: #57606a; margin-top: 0; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.95em; }
+  pre { background: #24292f; color: #f0f3f6; padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; color: inherit; }
+  .path { font-size: 1.25em; font-weight: 600; text-align: center; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 14px; font-family: Consolas, monospace; }
+  .note { background: var(--warn); border-left: 4px solid var(--warn-border); padding: 10px 14px; border-radius: 4px; }
+  .tip { background: #e8f3ff; border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 4px; }
+  ol > li { margin-bottom: 18px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); }
+</style>
+</head>
+<body>
+
+<h1>RAD Agile Toolkit</h1>
+<p class="subtitle">Install in Claude Desktop and configure your Agile login</p>
+
+<p>The toolkit gives Claude a read-only <code>agile_part_info</code> tool. It looks up an Agile PLM part by its exact part number and returns the description, lifecycle phase, and manufacturer rows (manufacturer, MPN, lifecycle). The extension includes its own Windows runtime, so you don't need Python.</p>
+
+<h2>Where the settings live</h2>
+<p>The extension reads your Agile URL and login from one file in your user profile:</p>
+<div class="path">%USERPROFILE%\.agile-mcp\.env</div>
+<p>For example, <code>C:\Users\jdoe\.agile-mcp\.env</code>. The extension package never contains settings or credentials, so each user creates this file once on their own computer.</p>
+<div class="tip"><strong>Easiest way:</strong> create the file <em>before</em> you install the extension. The extension never overwrites an existing file.</div>
+
+<h2>Step 1 – Create the settings file</h2>
+<ol>
+  <li>
+    <p>Open <strong>PowerShell</strong> and run:</p>
+<pre><code>New-Item -ItemType Directory -Force "$env:USERPROFILE\.agile-mcp" | Out-Null
+notepad "$env:USERPROFILE\.agile-mcp\.env"</code></pre>
+    <p>Notepad asks whether to create the file; choose <strong>Yes</strong>.</p>
+    <p><em>Without PowerShell:</em> type <code>%USERPROFILE%</code> in the File Explorer address bar, create a folder named <code>.agile-mcp</code>, and save a file named <code>.env</code> in it. In Notepad's Save dialog, set <strong>Save as type</strong> to <strong>All files</strong> so the name doesn't become <code>.env.txt</code>.</p>
+  </li>
+  <li>
+    <p>Paste the following and replace the values in angle brackets:</p>
+<pre><code>AGILE_API_URL=http://&lt;agile-host&gt;:&lt;port&gt;/CoreService/services
+AGILE_ALLOW_INSECURE_HTTP=true
+AGILE_USERNAME=&lt;your Agile user&gt;
+AGILE_PASSWORD=&lt;your Agile password&gt;</code></pre>
+    <table>
+      <tr><th>Setting</th><th>Meaning</th></tr>
+      <tr><td><code>AGILE_API_URL</code></td><td>The Agile SOAP web-service address, ending in <code>/CoreService/services</code>. This is not the browser login page. Ask your Agile administrator if you're unsure.</td></tr>
+      <tr><td><code>AGILE_ALLOW_INSECURE_HTTP</code></td><td>Required only when the address starts with <code>http://</code>. Your Agile login is then sent unencrypted on the internal network. Omit this line if your Agile supports <code>https://</code>.</td></tr>
+      <tr><td><code>AGILE_USERNAME</code>, <code>AGILE_PASSWORD</code></td><td>Your Agile account. A read-only account is enough.</td></tr>
+    </table>
+  </li>
+  <li><p>Save and close Notepad.</p></li>
+</ol>
+<div class="note">Keep this file private. Don't email it, commit it to Git, or paste your password into a Claude chat.</div>
+
+<h2>Step 2 – Install the extension</h2>
+<p>Install the <strong>RAD Agile Toolkit</strong> extension package you received in Claude Desktop, the same way you install other extensions.</p>
+<div class="note">Don't edit the <code>config\.env.example</code> file inside Claude's extension folder. It's only a blank template, and the extension doesn't read it.</div>
+
+<h2>Step 3 – Restart Claude</h2>
+<p>Fully quit Claude: right-click the Claude icon in the Windows tray and choose <strong>Quit</strong>. Closing the window isn't enough. Then open Claude again.</p>
+<p>The extension reads the settings file only when it starts, so restart Claude this way after every change to the file.</p>
+
+<h2>Step 4 – Try it</h2>
+<p>Ask Claude, for example:</p>
+<ul>
+  <li>“Look up Agile part <code>&lt;part-number&gt;</code> and show its manufacturer rows.”</li>
+  <li>“Which manufacturers and MPNs are approved for <code>&lt;part-number&gt;</code>? Are any not Active?”</li>
+  <li>“Look up these Agile parts and put them in one table with description, lifecycle and manufacturers: …”</li>
+</ul>
+<p>The tool needs the exact RAD part number. It can't search by text or MPN, show where-used or BOM data, or download attachments.</p>
+
+<h2>Troubleshooting</h2>
+<table>
+  <tr><th>Message or symptom</th><th>What to do</th></tr>
+  <tr>
+    <td>“Set AGILE_USERNAME and AGILE_PASSWORD in the server environment.”</td>
+    <td>Claude started before you saved the file, or the file is in the wrong place. Check that it is exactly <code>%USERPROFILE%\.agile-mcp\.env</code> (not <code>.env.txt</code>), then fully quit and reopen Claude.</td>
+  </tr>
+  <tr>
+    <td>“Set AGILE_API_URL …”</td>
+    <td>The address must end in <code>/CoreService/services</code>. For an <code>http://</code> address, also add <code>AGILE_ALLOW_INSECURE_HTTP=true</code>.</td>
+  </tr>
+  <tr>
+    <td>“Agile denied access …”</td>
+    <td>Check the username and password, and that your Agile account can open the part.</td>
+  </tr>
+  <tr>
+    <td>“Could not reach the Agile … endpoint.”</td>
+    <td>Check that you're on the company network or VPN and that the host and port are correct.</td>
+  </tr>
+  <tr>
+    <td>Not sure which file the extension uses</td>
+    <td>Open Claude's log folder: <code>%LOCALAPPDATA%\Packages\Claude_&lt;id&gt;\LocalCache\Local\Claude\logs</code> for the Microsoft Store version, or <code>%APPDATA%\Claude\logs</code>. In the RAD Agile Toolkit log, the <code>Agile MCP configuration file:</code> line shows the path in use.</td>
+  </tr>
+</table>
+
+<h2>Notes</h2>
+<ul>
+  <li><strong>Why not AppData?</strong> Claude from the Microsoft Store redirects AppData into a private package folder, so a file you edit there may not be the one Claude reads. Your user profile folder isn't redirected.</li>
+  <li><strong>Upgrading:</strong> reinstalling or updating the extension keeps your settings file. If you have an older <code>%LOCALAPPDATA%\Agile-MCP\.env</code> and no new file yet, the extension copies it on first start.</li>
+  <li><strong>Different location:</strong> set the Windows environment variable <code>AGILE_MCP_ENV_FILE</code> to the full path of another file, then fully restart Claude.</li>
+</ul>
+
+<h2>For maintainers – building the extension</h2>
+<p>From a checkout of the repository, on 64-bit Windows with Python:</p>
+<pre><code>git pull --ff-only
+.\server\.venv\Scripts\python.exe -m pip install -e ".\server[pack]"
+.\scripts\install\pack\build-pack.ps1 -Transports stdio</code></pre>
+<p>This creates <code>dist\pack_stdio</code>, which contains only the blank template. Then package it with AgentPack:</p>
+<pre><code>agentpack init artifacts\agile-stdio-win-010 --name rad-agile-toolkit --version 0.1.0 --display-name "RAD Agile Toolkit" --author-name "Eyal Levin,Uzi Golan" --description "Read-only Oracle Agile PLM part, lifecycle, and manufacturer lookups with an Agile workflow skill and a bundled Windows MCP runtime."
+agentpack pack import ".\dist\pack_stdio" --project ".\artifacts\agile-stdio-win-010"
+agentpack package --project ".\artifacts\agile-stdio-win-010" --platform windows --knowledge served</code></pre>
+<p>See <a href="../INSTALL.md">INSTALL.md</a> for VS Code, the remote HTTP MCP, and other options.</p>
+
+</body>
+</html>

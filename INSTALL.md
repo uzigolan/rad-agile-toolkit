@@ -62,6 +62,63 @@ git pull --ff-only
 .\scripts\install\install-agile-mcp-copilot-vscode.ps1
 ```
 
+## Install in Claude Desktop (portable pack)
+
+The portable runtime reads its Agile settings from one per-user file:
+
+```
+%USERPROFILE%\.agile-mcp\.env
+```
+
+The pack never contains settings or credentials. The easiest setup is to
+create this file **before** installing the extension. The runtime never
+overwrites an existing file.
+
+1. Create the folder and open the file:
+
+   ```powershell
+   New-Item -ItemType Directory -Force "$env:USERPROFILE\.agile-mcp" | Out-Null
+   notepad "$env:USERPROFILE\.agile-mcp\.env"
+   ```
+
+   With Explorer instead, type `%USERPROFILE%` in the address bar, create a
+   `.agile-mcp` folder, and save `.env` there with **Save as type: All files**
+   so Notepad doesn't add `.txt`.
+
+2. Add your values:
+
+   ```
+   AGILE_API_URL=http://<agile-host>:<port>/CoreService/services
+   AGILE_ALLOW_INSECURE_HTTP=true
+   AGILE_USERNAME=<your Agile user>
+   AGILE_PASSWORD=<your Agile password>
+   ```
+
+   Use `https://` and omit `AGILE_ALLOW_INSECURE_HTTP` if your Agile SOAP API
+   supports HTTPS.
+
+3. Install the extension package built with AgentPack (see the next section).
+4. Fully quit Claude from the tray icon (**Quit**) and reopen it. The server
+   reads the file only when it starts, so restart Claude after every edit.
+5. Ask Claude: “Use `agile_part_info` to look up part `<part-number>` and show
+   its manufacturer rows.”
+
+If the file doesn't exist, the first start creates it: from an older
+`%LOCALAPPDATA%\Agile-MCP\.env` if present, otherwise from the blank
+template in the extension. Don't edit the `config\.env.example` inside
+Claude's extension folder; the runtime doesn't read it. To use another
+path, set the `AGILE_MCP_ENV_FILE` environment variable and restart Claude.
+
+The file is kept out of AppData because Microsoft Store apps, including
+Claude Desktop, redirect AppData into a private package folder, so a file
+you edit there may not be the one Claude reads. Claude's server logs are
+under `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Local\Claude\logs`
+(Store install) or `%APPDATA%\Claude\logs`. The Agile log's
+`Agile MCP configuration file:` line shows the file in use.
+
+A step-by-step version of this section is in
+[docs/install-claude.html](docs/install-claude.html).
+
 ## Build AgentPack distributions
 
 Run the PowerShell pack builder from the repository root. For the portable
@@ -97,7 +154,8 @@ agentpack pack import "C:\path\to\pack_stdio" -n agile-mcp
 ```
 
 Start the installed portable MCP once to create
-`%USERPROFILE%\.agile-mcp\.env`. Set the [Agile connection variables](#2-configure-the-local-agile-connection)
+`%USERPROFILE%\.agile-mcp\.env`, or create it in advance as described in
+[Install in Claude Desktop](#install-in-claude-desktop-portable-pack). Set the [Agile connection variables](#2-configure-the-local-agile-connection)
 there, then fully restart the MCP client. The runtime preserves this per-user file on
 subsequent launches. If an older `%LOCALAPPDATA%\Agile-MCP\.env` exists, the first
 start copies it instead of the blank template. The config is kept out of AppData
@@ -160,8 +218,8 @@ if (-not (Test-Path -LiteralPath .\server\.env)) {
 
 - **MCP tool missing:** Open the correct repository folder, check **MCP: List Servers** for startup errors, and confirm that the venv interpreter was created by the installer.
 - **“Set AGILE_API_URL” error:** Use the approved `https://…/CoreService/services` URL; a plain HTTP login link is not a valid API URL. If the SOAP API is HTTP-only, also set `AGILE_ALLOW_INSECURE_HTTP=true`. Restart the server after editing the file.
-- **“Set AGILE_USERNAME and AGILE_PASSWORD” although the file has them:** The server read the file before you saved it. Restart the MCP (for Claude Desktop, fully quit and reopen it).
+- **“Set AGILE_USERNAME and AGILE_PASSWORD” although the file has them:** The server read the file before you saved it, or it reads a different file. Fully quit and reopen the MCP client, then check the `Agile MCP configuration file:` line in its log. For Claude Desktop, the file must be `%USERPROFILE%\.agile-mcp\.env`.
 - **Access denied:** Verify the account credentials and that the Agile account can read the part and its Manufacturers table.
-- **Cannot reach the endpoint:** Check network or VPN access, the HTTPS service address, and trust for the internal CA. Do not disable TLS verification.
+- **Cannot reach the endpoint:** Check network or VPN access, the service address and port, and, for HTTPS, trust for the internal CA. Do not disable TLS verification.
 
 For credentials-free validation, rerun the installer smoke check or run the tests listed in [README.md](README.md#tests).
