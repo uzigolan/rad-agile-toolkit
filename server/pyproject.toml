@@ -1,0 +1,22 @@
+[project]
+name = "agile-mcp"
+version = "0.1.0"
+description = "Read-only MCP server for Oracle Agile PLM"
+requires-python = ">=3.10"
+dependencies = [
+    "defusedxml>=0.7,<1",
+    "fastmcp>=2.0,<5",
+    "httpx>=0.27,<1",
+    "python-dotenv>=1.0,<2",
+    "typing-extensions>=4.8,<5",
+]
+
+[project.scripts]
+agile-mcp = "agile_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agile_mcp"]

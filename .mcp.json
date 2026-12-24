@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "agile-mcp": {
+      "type": "stdio",
+      "command": ".\\server\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "agile_mcp.server"]
+    }
+  }
+}
