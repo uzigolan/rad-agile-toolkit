@@ -49,20 +49,33 @@ class PackTests(unittest.TestCase):
             self.assertEqual((pack / "preserve.txt").read_text(encoding="utf-8"), "existing output")
             self.assertEqual((out / "pack_http.zip").read_bytes(), rebuilt)
 
-    def test_portable_config_is_seeded_once_in_local_app_data(self):
+    def test_portable_config_is_seeded_once_in_user_profile(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             executable = root / "relocated" / "runtime" / "windows-amd64" / "runtime.exe"
             template = root / "relocated" / "config" / ".env.example"
             template.parent.mkdir(parents=True)
             template.write_text("AGILE_USERNAME=\n", encoding="utf-8")
-            local = root / "appdata"
+            home = root / "home"
+            legacy = root / "appdata" / "Agile-MCP" / ".env"
             with patch.dict(os.environ, {"AGILE_MCP_ENV_FILE": ""}):
-                configure_environment(executable, local)
-                config = local / "Agile-MCP" / ".env"
+                configure_environment(executable, home, legacy)
+                config = home / ".agile-mcp" / ".env"
                 self.assertEqual(Path(os.environ["AGILE_MCP_ENV_FILE"]), config)
                 self.assertEqual(config.read_bytes(), template.read_bytes())
                 config.write_text("AGILE_USERNAME=local-user\n", encoding="utf-8")
                 del os.environ["AGILE_MCP_ENV_FILE"]
-                configure_environment(executable, local)
+                configure_environment(executable, home, legacy)
                 self.assertEqual(config.read_text(encoding="utf-8"), "AGILE_USERNAME=local-user\n")
+
+    def test_portable_config_migrates_existing_app_data_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            executable = root / "runtime" / "windows-amd64" / "runtime.exe"
+            legacy = root / "appdata" / "Agile-MCP" / ".env"
+            legacy.parent.mkdir(parents=True)
+            legacy.write_text("AGILE_USERNAME=old-user\n", encoding="utf-8")
+            with patch.dict(os.environ, {"AGILE_MCP_ENV_FILE": ""}):
+                configure_environment(executable, root / "home", legacy)
+            config = root / "home" / ".agile-mcp" / ".env"
+            self.assertEqual(config.read_text(encoding="utf-8"), "AGILE_USERNAME=old-user\n")

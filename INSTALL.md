@@ -97,9 +97,12 @@ agentpack pack import "C:\path\to\pack_stdio" -n agile-mcp
 ```
 
 Start the installed portable MCP once to create
-`%LOCALAPPDATA%\Agile-MCP\.env`. Set the [Agile connection variables](#2-configure-the-local-agile-connection)
-there, then restart the MCP. The runtime preserves this per-user file on
-subsequent launches. `AGILE_MCP_ENV_FILE` can override its path. If you're
+`%USERPROFILE%\.agile-mcp\.env`. Set the [Agile connection variables](#2-configure-the-local-agile-connection)
+there, then fully restart the MCP client. The runtime preserves this per-user file on
+subsequent launches. If an older `%LOCALAPPDATA%\Agile-MCP\.env` exists, the first
+start copies it instead of the blank template. The config is kept out of AppData
+because Microsoft Store apps, including Claude Desktop, redirect AppData into a
+private package folder. `AGILE_MCP_ENV_FILE` can override its path. If you're
 not sure which file to edit, check the MCP client's startup logs for
 `Agile MCP configuration file:`.
 

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = "windows-amd64"
 EXECUTABLE = "agile-mcp-runtime"
 PACKAGE_ROOT = "${packageRoot}"
-MUTABLE_CONFIG = r"%LOCALAPPDATA%\Agile-MCP\.env"
+MUTABLE_CONFIG = r"%USERPROFILE%\.agile-mcp\.env"
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -75,7 +75,7 @@ def build_pack(transport: str, out: Path, build_dir: Path) -> None:
         )
         instructions = (
             "Import the extracted pack directory with `agentpack pack import PATH`.\n\n"
-            "On first start, the runtime creates `%LOCALAPPDATA%\\Agile-MCP\\.env` from\n"
+            "On first start, the runtime creates `%USERPROFILE%\\.agile-mcp\\.env` from\n"
             "`config/.env.example` if it does not exist. Configure Agile there, then restart\n"
             "the MCP. The startup logs show the active configuration path. The target does\n"
             "not need Python.\n"
