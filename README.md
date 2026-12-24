@@ -10,41 +10,31 @@ VS Code / Python client -> agile_mcp.server (stdio) -> Agile PLM (HTTPS SOAP)
 
 ## Quick start (Windows)
 
-From the repository root:
+From the repository root, run:
 
 ```powershell
-python -m venv server\.venv
-.\server\.venv\Scripts\python.exe -m pip install -e .\server
-Copy-Item .\server\.env.example .\server\.env
+.\scripts\install\install-agile-mcp-copilot-vscode.ps1
 ```
 
-Keep the real Agile URLs and credentials in the Git-ignored `server\.env`.
-`AGILE_WEB_URL` is optional and records the browser login URL for reference;
-the MCP does not use it. Set `AGILE_API_URL` to the approved HTTPS base for
-the SOAP services (ending in `/CoreService/services`, not a login or WSDL URL).
-Set `AGILE_USERNAME` and `AGILE_PASSWORD` for a read-only account in the same
-file or in the process environment. Restart the MCP server after changes.
-Do not put real URLs or secrets in chat, source control, or MCP configuration.
+The installer sets up the checkout's Python environment, preserves any existing
+`server\.env`, and verifies that the MCP responds over stdio without contacting Agile.
 
-The server loads `server\.env` for an editable install, or the file named by
-`AGILE_MCP_ENV_FILE`; process environment variables take precedence. TLS
-verification stays enabled. For an internal CA, set `SSL_CERT_FILE` to the
-path of the approved PEM CA bundle.
+For a live lookup, set the approved HTTPS SOAP URL and read-only credentials
+in the Git-ignored `server\.env`. Follow [INSTALL.md](INSTALL.md) for the
+connection settings, VS Code startup, manual setup, and troubleshooting.
 
-VS Code uses `.vscode\mcp.json`. For clients that use a project `.mcp.json`,
-run from the repository root or change the interpreter path to an absolute
-path. To start the stdio server manually:
+To run the stdio server manually in PowerShell:
 
 ```powershell
-.\server\.venv\Scripts\python.exe -m agile_mcp.server
+.\scripts\run-agile-mcp.ps1
 ```
 
 ## First lookup
 
-Call `agile_part_info` with `{"part":"IC-ADN4661BR"}` or try the Python client:
+Call `agile_part_info` with your part number, or try the Python client:
 
 ```powershell
-.\server\.venv\Scripts\python.exe .\agile_client.py . IC-ADN4661BR
+.\server\.venv\Scripts\python.exe .\agile_client.py . YOUR_PART_NUMBER
 ```
 
 The result includes part fields and manufacturer rows. This release does not

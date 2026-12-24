@@ -1,0 +1,83 @@
+# Install and run the Agile MCP
+
+## 1. Install for GitHub Copilot in VS Code (Windows)
+
+Requirements: Python 3.10+, VS Code with GitHub Copilot, and access to a Python package index. For live lookups, you also need the approved Agile HTTPS SOAP endpoint and a read-only account.
+
+From the repository root, run in PowerShell:
+
+```powershell
+.\scripts\install\install-agile-mcp-copilot-vscode.ps1
+```
+
+The installer creates or reuses `server\.venv`, installs the MCP package there, creates a Git-ignored `server\.env` **only if it is missing**, and checks that the server starts and lists `agile_part_info` over stdio. It does not contact Agile or change any global VS Code configuration. The checkout's [VS Code MCP configuration](.vscode/mcp.json) is already wired to its own virtual environment.
+
+If Python is not on `PATH`, pass `-Python "C:\Path\To\python.exe"` when creating the virtual environment. If a previous install left a broken `server\.venv`, move it aside and rerun. If your PowerShell policy blocks scripts, use the [manual setup](#manual-setup) below.
+
+## 2. Configure the local Agile connection
+
+Edit `server\.env` within the checkout you want to run. Use the [example](server/.env.example) for variable names:
+
+| Variable | What to set |
+| --- | --- |
+| `AGILE_API_URL` | Approved HTTPS SOAP base (for example, `https://agile.example/CoreService/services`). Do not use the browser login URL or add `?WSDL`. |
+| `AGILE_USERNAME`, `AGILE_PASSWORD` | Credentials for a read-only Agile account. |
+| `AGILE_WEB_URL` | Optional browser login URL for reference only. The MCP does not use it. |
+
+Keep real URLs and credentials out of Git, MCP configuration, and chat. Values set in the MCP process environment override the file. If set, `AGILE_MCP_ENV_FILE` points the server to a different configuration file. If Agile uses an internal CA, set `SSL_CERT_FILE` to the approved PEM CA bundle in the server's environment or in the local file. TLS verification remains enabled.
+
+## 3. Start the MCP and look up a part
+
+1. Open the repository folder you want to use in VS Code. Keep dev and `agile-1` in separate windows to use the intended local configuration.
+2. In the Command Palette, run **MCP: List Servers**, select **agile-mcp**, and start it. Accept the trust prompt if you recognize this checkout. After changing `server\.env`, restart the MCP server so it reloads the file.
+3. In Copilot Chat **Agent** mode, enable `agile_part_info` in the tool picker if needed. Ask: “Use `agile_part_info` to look up part `<part-number>` and show its manufacturer rows.”
+
+The MCP client launches the server as a local child process over **stdio**. There is no MCP HTTP listener or MCP token. The child process makes HTTPS SOAP requests to Agile when you call the tool.
+
+### Run without VS Code
+
+To start the MCP in the foreground, run this PowerShell command from the repository root:
+
+```powershell
+.\scripts\run-agile-mcp.ps1
+```
+
+The server waits for MCP messages on stdin. It does not open an HTTP port, and VS Code starts its own server rather than connecting to this terminal. Press Ctrl+C to stop it.
+
+To make one live lookup from the terminal, use the included Python client instead; it starts and stops its own MCP process. Replace `YOUR_PART_NUMBER` with a part you can read:
+
+```powershell
+.\server\.venv\Scripts\python.exe .\agile_client.py . YOUR_PART_NUMBER
+```
+
+For another MCP client, see the [project MCP config](.mcp.json). Use the absolute path to that checkout's `server\.venv\Scripts\python.exe` as the command if your client doesn't resolve relative commands from the repo root, with `["-m", "agile_mcp.server"]` as its arguments and `stdio` as its transport.
+
+## Update a test checkout
+
+In `agile-1`, pull from GitHub and rerun the installer; don't copy source files from dev. The installer preserves that checkout's local `server\.env`.
+
+```powershell
+git pull --ff-only
+.\scripts\install\install-agile-mcp-copilot-vscode.ps1
+```
+
+## Manual setup
+
+From the repository root:
+
+```powershell
+python -m venv server\.venv
+.\server\.venv\Scripts\python.exe -m pip install -e .\server
+if (-not (Test-Path -LiteralPath .\server\.env)) {
+    Copy-Item -LiteralPath .\server\.env.example -Destination .\server\.env
+}
+```
+
+## Troubleshooting
+
+- **MCP tool missing:** Open the correct repository folder, check **MCP: List Servers** for startup errors, and confirm that the venv interpreter was created by the installer.
+- **“Set AGILE_API_URL” error:** Use the approved `https://…/CoreService/services` URL; a plain HTTP login link is not a valid API URL. Restart the server after editing the file.
+- **Access denied:** Verify the account credentials and that the Agile account can read the part and its Manufacturers table.
+- **Cannot reach the endpoint:** Check network or VPN access, the HTTPS service address, and trust for the internal CA. Do not disable TLS verification.
+
+For credentials-free validation, rerun the installer smoke check or run the tests listed in [README.md](README.md#tests).
