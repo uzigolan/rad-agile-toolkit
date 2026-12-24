@@ -6,14 +6,26 @@ from dotenv import load_dotenv
 from fastmcp import FastMCP
 
 from . import __version__
-from .tools import register_parts_tools
-
-mcp = FastMCP(
-    "agile-mcp",
-    version=__version__,
-    instructions="Look up parts and manufacturer rows in Oracle Agile PLM. All tools are read-only.",
+from .tools import (
+    register_attachment_tools, register_parts_tools, register_search_tools, register_structure_tools,
 )
-register_parts_tools(mcp)
+
+INSTRUCTIONS = (
+    "Read-only access to Oracle Agile PLM: part details and manufacturers, where-used, BOM, "
+    "item search and attachments. Nothing is created, changed or deleted in Agile."
+)
+
+
+def build_server(allow_downloads: bool) -> FastMCP:
+    server = FastMCP("agile-mcp", version=__version__, instructions=INSTRUCTIONS)
+    register_parts_tools(server)
+    register_structure_tools(server)
+    register_search_tools(server)
+    register_attachment_tools(server, allow_downloads)
+    return server
+
+
+mcp = build_server(allow_downloads=True)
 
 
 def load_config() -> Path:

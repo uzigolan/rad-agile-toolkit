@@ -24,6 +24,8 @@ Edit `server\.env` within the checkout you want to run. Use the [example](server
 | `AGILE_ALLOW_INSECURE_HTTP` | Optional. Set to `true` only when the Agile SOAP API has no HTTPS, to allow an `http://…/CoreService/services` URL. Credentials are then sent unencrypted. |
 | `AGILE_USERNAME`, `AGILE_PASSWORD` | Credentials for a read-only Agile account. |
 | `AGILE_WEB_URL` | Optional browser login URL for reference only. The MCP does not use it. |
+| `AGILE_DOWNLOAD_MAX_MB` | Optional. Largest attachment `agile_attachments_download` saves, in MB (default `300`). |
+| `AGILE_SEARCH_RESULT_CAP` | Optional. Agile's search row cap (default `1999`); a search returning this many rows is reported as `agile_limit_reached` with an unknown total. |
 
 Keep real URLs and credentials out of Git, MCP configuration, and chat. Values set in the MCP process environment override the file. If set, `AGILE_MCP_ENV_FILE` points the server to a different configuration file. If Agile uses an internal CA, set `SSL_CERT_FILE` to the approved PEM CA bundle in the server's environment or in the local file. TLS verification remains enabled.
 
@@ -31,7 +33,9 @@ Keep real URLs and credentials out of Git, MCP configuration, and chat. Values s
 
 1. Open the repository folder you want to use in VS Code. Keep dev and `agile-1` in separate windows to use the intended local configuration.
 2. In the Command Palette, run **MCP: List Servers**, select **agile-mcp**, and start it. Accept the trust prompt if you recognize this checkout. After changing `server\.env`, restart the MCP server so it reloads the file.
-3. In Copilot Chat **Agent** mode, enable `agile_part_info` in the tool picker if needed. Ask: “Use `agile_part_info` to look up part `<part-number>` and show its manufacturer rows.”
+3. In Copilot Chat **Agent** mode, enable the `agile_*` tools in the tool picker if needed. Ask: “Use `agile_part_info` to look up part `<part-number>` and show its manufacturer rows.” The other tools cover where-used, BOM, search, and attachments; see the [README](README.md#tools).
+
+`agile_attachments_download` saves files only to an absolute folder that already exists, never replaces an existing file unless the request says `overwrite=true`, and never opens downloaded files.
 
 The MCP client launches the server as a local child process over **stdio**. There is no MCP HTTP listener or MCP token. The child process makes HTTPS SOAP requests to Agile when you call the tool.
 
@@ -100,8 +104,8 @@ overwrites an existing file.
 3. Install the extension package built with AgentPack (see the next section).
 4. Fully quit Claude from the tray icon (**Quit**) and reopen it. The server
    reads the file only when it starts, so restart Claude after every edit.
-5. Ask Claude: “Use `agile_part_info` to look up part `<part-number>` and show
-   its manufacturer rows.”
+5. Ask Claude: “Where is `<part-number>` used, all levels up to the
+   products?” or “Use `agile_part_info` to look up part `<part-number>`.”
 
 If the file doesn't exist, the first start creates it: from an older
 `%LOCALAPPDATA%\Agile-MCP\.env` if present, otherwise from the blank

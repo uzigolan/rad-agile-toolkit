@@ -27,7 +27,7 @@
 <h1>RAD Agile Toolkit</h1>
 <p class="subtitle">Install in Claude Desktop and configure your Agile login</p>
 
-<p>The toolkit gives Claude a read-only <code>agile_part_info</code> tool. It looks up an Agile PLM part by its exact part number and returns the description, lifecycle phase, and manufacturer rows (manufacturer, MPN, lifecycle). The extension includes its own Windows runtime, so you don't need Python.</p>
+<p>The toolkit gives Claude read-only access to Agile PLM: part details and manufacturer rows, item search (by number, description or MPN), where-used up to the top-level products, single- or multi-level BOMs, and attachments, which it can list and save to a folder you choose. It never changes anything in Agile, and it uses your own Agile permissions. The extension includes its own Windows runtime, so you don't need Python.</p>
 
 <h2>Where the settings live</h2>
 <p>The extension reads your Agile URL and login from one file in your user profile:</p>
@@ -73,10 +73,13 @@ AGILE_PASSWORD=&lt;your Agile password&gt;</code></pre>
 <p>Ask Claude, for example:</p>
 <ul>
   <li>“Look up Agile part <code>&lt;part-number&gt;</code> and show its manufacturer rows.”</li>
-  <li>“Which manufacturers and MPNs are approved for <code>&lt;part-number&gt;</code>? Are any not Active?”</li>
-  <li>“Look up these Agile parts and put them in one table with description, lifecycle and manufacturers: …”</li>
+  <li>“Find Agile parts whose manufacturer part number contains <code>&lt;MPN&gt;</code>.”</li>
+  <li>“Where is <code>&lt;part-number&gt;</code> used? Show all levels up to the top-level products, with quantity and RefDes.”</li>
+  <li>“Show the multi-level BOM of <code>&lt;assembly&gt;</code>.”</li>
+  <li>“List the attachments of <code>&lt;part-number&gt;</code> and download the datasheet to <code>C:\Temp\agile</code>.”</li>
 </ul>
-<p>The tool needs the exact RAD part number. It can't search by text or MPN, show where-used or BOM data, or download attachments.</p>
+<p>Downloads go only to a folder that already exists. Claude asks before replacing a file with the same name, and it never opens downloaded files. Files over 300 MB are refused; set <code>AGILE_DOWNLOAD_MAX_MB</code> in the settings file to change the limit.</p>
+<p>Long lists are returned in pages, and Claude says when a list is cut off. Errors start with a code such as <code>NOT_FOUND</code>, <code>PERMISSION_DENIED</code> or <code>NOT_SIGNED_IN</code>, so a failure isn't mistaken for "nothing found".</p>
 
 <h2>Troubleshooting</h2>
 <table>
@@ -90,11 +93,15 @@ AGILE_PASSWORD=&lt;your Agile password&gt;</code></pre>
     <td>The address must end in <code>/CoreService/services</code>. For an <code>http://</code> address, also add <code>AGILE_ALLOW_INSECURE_HTTP=true</code>.</td>
   </tr>
   <tr>
-    <td>“Agile denied access …”</td>
-    <td>Check the username and password, and that your Agile account can open the part.</td>
+    <td>“NOT_SIGNED_IN: Agile rejected the sign-in …”</td>
+    <td>Check the username and password in the settings file, then fully restart Claude.</td>
   </tr>
   <tr>
-    <td>“Could not reach the Agile … endpoint.”</td>
+    <td>“PERMISSION_DENIED: …”</td>
+    <td>Your Agile account can't read that item or table. Ask your Agile administrator for access.</td>
+  </tr>
+  <tr>
+    <td>“UNREACHABLE: Could not reach the Agile … endpoint.” or “TIMEOUT: …”</td>
     <td>Check that you're on the company network or VPN and that the host and port are correct.</td>
   </tr>
   <tr>
@@ -116,9 +123,9 @@ AGILE_PASSWORD=&lt;your Agile password&gt;</code></pre>
 .\server\.venv\Scripts\python.exe -m pip install -e ".\server[pack]"
 .\scripts\install\pack\build-pack.ps1 -Transports stdio</code></pre>
 <p>This creates <code>dist\pack_stdio</code>, which contains only the blank template. Then package it with AgentPack:</p>
-<pre><code>agentpack init artifacts\agile-stdio-win-010 --name rad-agile-toolkit --version 0.1.0 --display-name "RAD Agile Toolkit" --author-name "Eyal Levin,Uzi Golan" --description "Read-only Oracle Agile PLM part, lifecycle, and manufacturer lookups with an Agile workflow skill and a bundled Windows MCP runtime."
-agentpack pack import ".\dist\pack_stdio" --project ".\artifacts\agile-stdio-win-010"
-agentpack package --project ".\artifacts\agile-stdio-win-010" --platform windows --knowledge served</code></pre>
+<pre><code>agentpack init artifacts\agile-stdio-win-020 --name rad-agile-toolkit --version 0.2.0 --display-name "RAD Agile Toolkit" --author-name "Eyal Levin,Uzi Golan" --description "Read-only Oracle Agile PLM part, manufacturer, search, where-used, BOM and attachment tools with an Agile workflow skill and a bundled Windows MCP runtime."
+agentpack pack import ".\dist\pack_stdio" --project ".\artifacts\agile-stdio-win-020"
+agentpack package --project ".\artifacts\agile-stdio-win-020" --platform windows --knowledge served</code></pre>
 <p>See <a href="../INSTALL.md">INSTALL.md</a> for VS Code, the remote HTTP MCP, and other options.</p>
 
 </body>

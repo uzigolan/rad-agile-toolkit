@@ -1,11 +1,9 @@
 from typing import Literal
 
-import httpx
 from fastmcp import FastMCP
-from fastmcp.exceptions import ToolError
 
-from ..client import AgileClient, PartInfo
-from ..runtime import AgileAPIError, AgileSettings
+from ..client import PartInfo
+from ._common import required, run_agile
 
 
 def register_parts_tools(mcp: FastMCP) -> None:
@@ -15,13 +13,10 @@ def register_parts_tools(mcp: FastMCP) -> None:
         download: Literal["none"] = "none",
         where_used: Literal[False] = False,
     ) -> PartInfo:
-        """Read part details and manufacturer rows from Agile PLM. Downloads and where-used are not supported."""
-        part = part.strip()
-        if not part:
-            raise ToolError("A non-empty Agile part number is required.")
-        try:
-            settings = AgileSettings.from_env()
-            with httpx.Client(timeout=15) as http:
-                return AgileClient(settings, http).part_info(part)
-        except AgileAPIError as exc:
-            raise ToolError(str(exc)) from None
+        """Read part details and manufacturer rows from Agile PLM.
+
+        For where-used, BOM, search and attachments use the dedicated agile_* tools;
+        the download and where_used arguments are kept only for backward compatibility.
+        """
+        part = required(part, "Agile part number")
+        return run_agile(lambda client: client.part_info(part), timeout=60)

@@ -29,6 +29,23 @@ To run the stdio server manually in PowerShell:
 .\scripts\run-agile-mcp.ps1
 ```
 
+## Tools
+
+| Tool | Use |
+| --- | --- |
+| `agile_part_info` | Part fields and manufacturer rows for an exact part number (unchanged from 0.1.0) |
+| `agile_search` | Find items by partial number, description, or manufacturer part number |
+| `agile_where_used` | Parent assemblies, direct or all levels up to top-level products, with quantity, RefDes, lifecycle, and BOM path |
+| `agile_bom` | Single-level or multi-level BOM with quantity, RefDes, and revision |
+| `agile_attachments_list` | Files attached to an item: name, type, size, revision, date |
+| `agile_attachments_download` | Save selected attachments to an existing local folder; never overwrites without `overwrite=true` (stdio only) |
+
+All tools are read-only toward Agile and use the configured user's own
+privileges. Lists are paged (`total`, `truncated`, `next_offset`), and errors
+start with a stable code such as `NOT_FOUND`, `PERMISSION_DENIED`,
+`NOT_SIGNED_IN`, `UNREACHABLE`, or `TIMEOUT`, so a failure is never shown as an
+empty result. See [CHANGELOG.md](CHANGELOG.md).
+
 ## First lookup
 
 Call `agile_part_info` with your part number, or try the Python client:
@@ -37,9 +54,10 @@ Call `agile_part_info` with your part number, or try the Python client:
 .\server\.venv\Scripts\python.exe .\agile_client.py . YOUR_PART_NUMBER
 ```
 
-The result includes part fields and manufacturer rows. This release does not
-support downloads, where-used lookups, or changes to Agile. See the
-[API mapping](docs/api-groups.md) for field configuration and live verification status.
+Example prompts: "Where is IC-ADN4661BR used, all levels up to the products?",
+"Show the multi-level BOM of ASSEMBLY-X", "Find Agile parts with MPN ADN4661",
+"List the attachments of IC-ADN4661BR and download the datasheet to C:\Temp\agile".
+See the [API mapping](docs/api-groups.md) for the Agile calls and field configuration.
 
 ## Build a pack
 
