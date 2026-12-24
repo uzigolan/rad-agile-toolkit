@@ -54,6 +54,7 @@ class AgileSOAPTests(unittest.TestCase):
             xml = fromstring(request.content)
             self.assertEqual(request.url.scheme, "https")
             self.assertEqual(request.headers["SOAPAction"], '""')
+            self.assertEqual(request.headers["Authorization"], httpx.BasicAuth("test-user", "p<&")._auth_header)
             self.assertEqual(
                 xml.findtext(f"{{{SOAP}}}Header/{{{WSSE}}}Security/{{{WSSE}}}UsernameToken/{{{WSSE}}}Password"),
                 "p<&",
@@ -61,7 +62,7 @@ class AgileSOAPTests(unittest.TestCase):
             body = xml.find(f"{{{SOAP}}}Body")
             if request.url.path.endswith("/BusinessObject"):
                 entry = body.find(f"{{{BUSINESS}}}getObject/request/requests")
-                self.assertEqual(entry.findtext("classIdentifier"), "Part")
+                self.assertEqual(entry.findtext("classIdentifier"), "Parts")
                 self.assertEqual(entry.findtext("objectNumber"), "IC<&")
                 return soap_reply(BUSINESS, "getObject", ITEM)
             entry = body.find(f"{{{TABLE}}}loadTable/request/tableRequest")

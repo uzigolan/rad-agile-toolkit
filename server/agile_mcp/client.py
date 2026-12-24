@@ -80,6 +80,8 @@ class AgileClient:
                 url,
                 content=tostring(envelope, encoding="utf-8", xml_declaration=True),
                 headers={"Content-Type": "text/xml; charset=utf-8", "SOAPAction": '""'},
+                # Agile 9.3 web services authenticate with HTTP Basic, not only WS-Security.
+                auth=httpx.BasicAuth(self.settings.username, self.settings.password),
                 follow_redirects=False,
             )
         except httpx.RequestError:
@@ -115,7 +117,7 @@ class AgileClient:
     def part_info(self, part: str) -> PartInfo:
         obj_response = self._request(
             "BusinessObject", BUSINESS, "getObject", "requests",
-            {"classIdentifier": "Part", "objectNumber": part},
+            {"classIdentifier": "Parts", "objectNumber": part},
         )
         item = obj_response.find("responses/agileObject")
         if item is None or item.get(NIL) in ("true", "1"):
