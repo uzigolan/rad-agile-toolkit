@@ -18,12 +18,13 @@ python -m venv server\.venv
 Copy-Item .\server\.env.example .\server\.env
 ```
 
-Set `AGILE_API_URL` in `server\.env` to the approved HTTPS base for the SOAP
-services (ending in `/CoreService/services`, not the web login page or a WSDL
-URL). Set `AGILE_USERNAME` and `AGILE_PASSWORD` in the environment of the
-process launching MCP. Use a read-only account. Restart VS Code if it was
-already open when you set the variables. Do not put secrets in chat, source
-control, or MCP configuration.
+Keep the real Agile URLs and credentials in the Git-ignored `server\.env`.
+`AGILE_WEB_URL` is optional and records the browser login URL for reference;
+the MCP does not use it. Set `AGILE_API_URL` to the approved HTTPS base for
+the SOAP services (ending in `/CoreService/services`, not a login or WSDL URL).
+Set `AGILE_USERNAME` and `AGILE_PASSWORD` for a read-only account in the same
+file or in the process environment. Restart the MCP server after changes.
+Do not put real URLs or secrets in chat, source control, or MCP configuration.
 
 The server loads `server\.env` for an editable install, or the file named by
 `AGILE_MCP_ENV_FILE`; process environment variables take precedence. TLS
