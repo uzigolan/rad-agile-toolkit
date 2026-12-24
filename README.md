@@ -38,7 +38,7 @@ To run the stdio server manually in PowerShell:
 | `agile_where_used` | Parent assemblies, direct or all levels up to top-level products, with quantity, RefDes, lifecycle, and BOM path |
 | `agile_bom` | Single-level or multi-level BOM with quantity, RefDes, and revision |
 | `agile_attachments_list` | Files attached to an item: name, type, size, revision, date |
-| `agile_attachments_download` | Save selected attachments to an existing local folder; never overwrites without `overwrite=true` (stdio only) |
+| `agile_attachments_download` | Save selected attachments to an existing local folder; never overwrites without `overwrite=true` (over HTTP, the folder is on the server host) |
 
 All tools are read-only toward Agile and use the configured user's own
 privileges. Lists are paged (`total`, `truncated`, `next_offset`), and errors

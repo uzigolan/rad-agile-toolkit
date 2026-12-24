@@ -51,5 +51,6 @@ results": `NOT_FOUND`, `PERMISSION_DENIED`, `NOT_SIGNED_IN`, `UNREACHABLE`,
    before repeating with `overwrite=true`.
 4. Never open or run downloaded files. Report `path`, `bytes` and `sha256`.
 
-Files larger than `AGILE_DOWNLOAD_MAX_MB` (default 300) are refused. The
-remote HTTP server has no download tool.
+Files larger than `AGILE_DOWNLOAD_MAX_MB` (default 300) are refused. With
+the remote HTTP server, the folder and saved files are on the server host,
+not the user's computer; say so when reporting the result.

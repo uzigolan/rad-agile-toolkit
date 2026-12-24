@@ -8,8 +8,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .server import build_server, load_config
 
-# Remote clients must not make this host write files, so the HTTP server has no download tool.
-mcp = build_server(allow_downloads=False)
+# Downloads are enabled by owner decision; files are saved on this server host, not the client.
+mcp = build_server(allow_downloads=True)
 
 
 def make_http_app(token: str) -> ASGIApp:

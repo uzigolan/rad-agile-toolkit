@@ -16,7 +16,8 @@ Added (all read-only toward Agile):
   save only selected ones to an existing absolute folder. Existing files are
   never replaced without `overwrite=true`; names are sanitized, the size is
   limited by `AGILE_DOWNLOAD_MAX_MB` (default 300), and files are never opened.
-  The HTTP server does not offer the download tool.
+  The HTTP server also offers the download tool; it saves files on the
+  server host, not on the client.
 - Paging (`offset`, `limit`, `total`, `truncated`, `next_offset`) on all lists.
 - Error codes at the start of every tool error: `NOT_FOUND`,
   `PERMISSION_DENIED`, `NOT_SIGNED_IN`, `UNREACHABLE`, `TIMEOUT`,

@@ -182,11 +182,7 @@ class HttpTransportTests(unittest.TestCase):
                 "/mcp", headers={**headers, "Authorization": f"Bearer {token}"}, json=request,
             )
         self.assertEqual(response.status_code, 200, response.text)
-        # Remote clients must not be able to make the server host write files.
-        self.assertEqual(
-            [tool["name"] for tool in response.json()["result"]["tools"]],
-            [name for name in STDIO_TOOLS if name != "agile_attachments_download"],
-        )
+        self.assertEqual([tool["name"] for tool in response.json()["result"]["tools"]], STDIO_TOOLS)
 
     def test_remote_endpoint_fails_closed_without_a_token(self):
         with self.assertRaisesRegex(ValueError, "AGILE_MCP_HTTP_TOKEN"):

@@ -193,6 +193,11 @@ Requests require `Authorization: Bearer <token>`. All clients use the same
 read-only Agile account configured on that server, so give the MCP token
 only to users authorized to see that account's data.
 
+The remote server also offers `agile_attachments_download`. It saves files on
+the **server host**, into any existing absolute folder the caller names, under
+the server process's Windows account. Run the server under a low-privilege
+account that can write only to the folders you want remote users to use.
+
 Set the deployed **MCP** URL in a local copy of `pack_http\mcps\http.json`,
 but keep the `Authorization` placeholder intact so AgentPack imports it as
 a user-supplied secret. Then import into an initialized AgentPack package:
