@@ -112,6 +112,20 @@ class AgileSOAPTests(unittest.TestCase):
         with self.assertRaisesRegex(AgileAPIError, "HTTP 302"):
             self.client(respond).part_info("IC-1")
 
+    def test_cleartext_api_url_requires_explicit_opt_in(self):
+        env = {
+            "AGILE_API_URL": "http://agile.example:8001/CoreService/services/",
+            "AGILE_USERNAME": "test-user",
+            "AGILE_PASSWORD": "test-pass",
+        }
+        with patch.dict(os.environ, env):
+            os.environ.pop("AGILE_ALLOW_INSECURE_HTTP", None)
+            with self.assertRaisesRegex(AgileAPIError, "AGILE_ALLOW_INSECURE_HTTP=true"):
+                AgileSettings.from_env()
+        with patch.dict(os.environ, {**env, "AGILE_ALLOW_INSECURE_HTTP": "true"}):
+            settings = AgileSettings.from_env()
+        self.assertEqual(str(settings.api_url), "http://agile.example:8001/CoreService/services")
+
 
 class StdioTests(unittest.TestCase):
     def test_startup_reports_the_active_config_path_only_on_stderr(self):

@@ -22,11 +22,14 @@ class AgileSettings:
             url = httpx.URL(os.environ.get("AGILE_API_URL", ""))
         except httpx.InvalidURL:
             raise AgileAPIError("AGILE_API_URL is not a valid HTTPS URL.") from None
-        if (url.scheme != "https" or not url.host or url.userinfo or url.query or url.fragment
+        allow_http = os.environ.get("AGILE_ALLOW_INSECURE_HTTP", "").strip().lower() == "true"
+        schemes = {"https", "http"} if allow_http else {"https"}
+        if (url.scheme not in schemes or not url.host or url.userinfo or url.query or url.fragment
                 or not url.path.rstrip("/").endswith("/services")):
             raise AgileAPIError(
                 "Set AGILE_API_URL to the approved HTTPS SOAP services base URL "
-                "(ending in /services, without credentials, query, or fragment)."
+                "(ending in /services, without credentials, query, or fragment). "
+                "A plain HTTP URL also requires AGILE_ALLOW_INSECURE_HTTP=true."
             )
         username = os.environ.get("AGILE_USERNAME", "")
         password = os.environ.get("AGILE_PASSWORD", "")

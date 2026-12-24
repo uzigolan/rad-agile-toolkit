@@ -21,6 +21,7 @@ Edit `server\.env` within the checkout you want to run. Use the [example](server
 | Variable | What to set |
 | --- | --- |
 | `AGILE_API_URL` | Approved HTTPS SOAP base (for example, `https://agile.example/CoreService/services`). Do not use the browser login URL or add `?WSDL`. |
+| `AGILE_ALLOW_INSECURE_HTTP` | Optional. Set to `true` only when the Agile SOAP API has no HTTPS, to allow an `http://…/CoreService/services` URL. Credentials are then sent unencrypted. |
 | `AGILE_USERNAME`, `AGILE_PASSWORD` | Credentials for a read-only Agile account. |
 | `AGILE_WEB_URL` | Optional browser login URL for reference only. The MCP does not use it. |
 
@@ -155,7 +156,8 @@ if (-not (Test-Path -LiteralPath .\server\.env)) {
 ## Troubleshooting
 
 - **MCP tool missing:** Open the correct repository folder, check **MCP: List Servers** for startup errors, and confirm that the venv interpreter was created by the installer.
-- **“Set AGILE_API_URL” error:** Use the approved `https://…/CoreService/services` URL; a plain HTTP login link is not a valid API URL. Restart the server after editing the file.
+- **“Set AGILE_API_URL” error:** Use the approved `https://…/CoreService/services` URL; a plain HTTP login link is not a valid API URL. If the SOAP API is HTTP-only, also set `AGILE_ALLOW_INSECURE_HTTP=true`. Restart the server after editing the file.
+- **“Set AGILE_USERNAME and AGILE_PASSWORD” although the file has them:** The server read the file before you saved it. Restart the MCP (for Claude Desktop, fully quit and reopen it).
 - **Access denied:** Verify the account credentials and that the Agile account can read the part and its Manufacturers table.
 - **Cannot reach the endpoint:** Check network or VPN access, the HTTPS service address, and trust for the internal CA. Do not disable TLS verification.
 
