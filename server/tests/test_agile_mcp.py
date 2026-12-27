@@ -473,8 +473,19 @@ class DownloadTests(unittest.TestCase):
         self.assertEqual(list(self.folder.iterdir()), [])
 
     def test_download_folder_must_be_an_existing_absolute_directory(self):
-        for folder in ("", "relative\\dir", str(self.folder / "missing")):
+        for folder in ("relative\\dir", str(self.folder / "missing")):
             with self.subTest(folder=folder), self.assertRaises(AgileAPIError) as caught:
                 downloads.download_folder(folder)
             self.assertEqual(caught.exception.code, "INVALID_ARGUMENT")
         self.assertEqual(downloads.download_folder(str(self.folder)), self.folder)
+
+    def test_omitted_folder_uses_and_creates_the_default_folder(self):
+        default = self.folder / "Agile downloads"
+        with patch.dict(os.environ, {"AGILE_DOWNLOAD_DIR": str(default)}):
+            self.assertEqual(downloads.download_folder(None), default)
+            self.assertEqual(downloads.download_folder("  "), default)
+        self.assertTrue(default.is_dir())
+        with patch.dict(os.environ, {"AGILE_DOWNLOAD_DIR": "relative"}), self.assertRaises(AgileAPIError):
+            downloads.download_folder(None)
+        with patch.dict(os.environ, {"AGILE_DOWNLOAD_DIR": ""}), patch.object(Path, "home", return_value=self.folder):
+            self.assertEqual(downloads.download_folder(None), self.folder / "Downloads" / "Agile")

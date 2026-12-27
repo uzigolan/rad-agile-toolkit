@@ -12,9 +12,23 @@ from .runtime import AgileAPIError
 _RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 
 
-def download_folder(folder: str) -> Path:
-    path = Path(folder.strip()) if folder else Path()
-    if not folder or not folder.strip() or not path.is_absolute():
+def default_download_folder() -> Path:
+    configured = os.getenv("AGILE_DOWNLOAD_DIR", "").strip()
+    path = Path(os.path.expandvars(configured)) if configured else Path.home() / "Downloads" / "Agile"
+    if not path.is_absolute():
+        raise AgileAPIError("AGILE_DOWNLOAD_DIR must be an absolute path.", "INVALID_ARGUMENT")
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise AgileAPIError(f"Could not create the download folder {path}: {exc.strerror}", "INVALID_ARGUMENT") from None
+    return path.resolve()
+
+
+def download_folder(folder: str | None = None) -> Path:
+    if not folder or not folder.strip():
+        return default_download_folder()
+    path = Path(folder.strip())
+    if not path.is_absolute():
         raise AgileAPIError("Choose an absolute path to an existing download folder.", "INVALID_ARGUMENT")
     if not path.is_dir():
         raise AgileAPIError(f"The download folder does not exist: {path}", "INVALID_ARGUMENT")

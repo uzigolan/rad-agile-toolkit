@@ -78,7 +78,7 @@ AGILE_PASSWORD=&lt;your Agile password&gt;</code></pre>
   <li>“Show the multi-level BOM of <code>&lt;assembly&gt;</code>.”</li>
   <li>“List the attachments of <code>&lt;part-number&gt;</code> and download the datasheet to <code>C:\Temp\agile</code>.”</li>
 </ul>
-<p>Downloads go only to a folder that already exists. Claude asks before replacing a file with the same name, and it never opens downloaded files. Files over 300 MB are refused; set <code>AGILE_DOWNLOAD_MAX_MB</code> in the settings file to change the limit.</p>
+<p>Downloads go to <code>%USERPROFILE%\Downloads\Agile</code> (created if missing) unless you name another existing folder; set <code>AGILE_DOWNLOAD_DIR</code> in the settings file to change the default. Claude asks before replacing a file with the same name, and it never opens downloaded files. Files over 300 MB are refused; set <code>AGILE_DOWNLOAD_MAX_MB</code> in the settings file to change the limit.</p>
 <p>Long lists are returned in pages, and Claude says when a list is cut off. Errors start with a code such as <code>NOT_FOUND</code>, <code>PERMISSION_DENIED</code> or <code>NOT_SIGNED_IN</code>, so a failure isn't mistaken for "nothing found".</p>
 
 <h2>Troubleshooting</h2>

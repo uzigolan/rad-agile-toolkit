@@ -45,7 +45,10 @@ results": `NOT_FOUND`, `PERMISSION_DENIED`, `NOT_SIGNED_IN`, `UNREACHABLE`,
 ## Downloads
 
 1. List with `agile_attachments_list` and let the user choose files.
-2. Ask for an absolute, existing folder. Do not pick one yourself.
+2. If the user names a folder, pass it as `folder` (absolute, existing).
+   Otherwise leave `folder` empty: files go to the default folder
+   (`AGILE_DOWNLOAD_DIR`, else `Downloads\Agile` in the user's profile). Do
+   not ask for a folder.
 3. Call `agile_attachments_download` with the chosen `row_ids` (or exact
    `file_names`). Files with status `exists` were not replaced: ask the user
    before repeating with `overwrite=true`.

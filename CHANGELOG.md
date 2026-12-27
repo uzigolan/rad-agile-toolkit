@@ -13,7 +13,9 @@ Added (all read-only toward Agile):
 - `agile_search`: by partial number, description, or manufacturer part
   number (`contains` or `starts_with`), with Agile row-cap detection.
 - `agile_attachments_list` and `agile_attachments_download`: list files and
-  save only selected ones to an existing absolute folder. Existing files are
+  save only selected ones. Without a folder, files go to `AGILE_DOWNLOAD_DIR`
+  or `%USERPROFILE%\Downloads\Agile` (created if missing); a named folder
+  must be absolute and exist. Existing files are
   never replaced without `overwrite=true`; names are sanitized, the size is
   limited by `AGILE_DOWNLOAD_MAX_MB` (default 300), and files are never opened.
   The HTTP server also offers the download tool; it saves files on the
@@ -22,7 +24,7 @@ Added (all read-only toward Agile):
 - Error codes at the start of every tool error: `NOT_FOUND`,
   `PERMISSION_DENIED`, `NOT_SIGNED_IN`, `UNREACHABLE`, `TIMEOUT`,
   `CONFIG_ERROR`, `INVALID_ARGUMENT`, `AGILE_ERROR`.
-- New optional settings: `AGILE_DOWNLOAD_MAX_MB`, `AGILE_SEARCH_RESULT_CAP`.
+- New optional settings: `AGILE_DOWNLOAD_DIR`, `AGILE_DOWNLOAD_MAX_MB`, `AGILE_SEARCH_RESULT_CAP`.
 
 Changed:
 

@@ -24,6 +24,7 @@ Edit `server\.env` within the checkout you want to run. Use the [example](server
 | `AGILE_ALLOW_INSECURE_HTTP` | Optional. Set to `true` only when the Agile SOAP API has no HTTPS, to allow an `http://…/CoreService/services` URL. Credentials are then sent unencrypted. |
 | `AGILE_USERNAME`, `AGILE_PASSWORD` | Credentials for a read-only Agile account. |
 | `AGILE_WEB_URL` | Optional browser login URL for reference only. The MCP does not use it. |
+| `AGILE_DOWNLOAD_DIR` | Optional. Absolute folder `agile_attachments_download` uses when no folder is given (default `%USERPROFILE%\Downloads\Agile`, created if missing). |
 | `AGILE_DOWNLOAD_MAX_MB` | Optional. Largest attachment `agile_attachments_download` saves, in MB (default `300`). |
 | `AGILE_SEARCH_RESULT_CAP` | Optional. Agile's search row cap (default `1999`); a search returning this many rows is reported as `agile_limit_reached` with an unknown total. |
 
@@ -35,7 +36,7 @@ Keep real URLs and credentials out of Git, MCP configuration, and chat. Values s
 2. In the Command Palette, run **MCP: List Servers**, select **agile-mcp**, and start it. Accept the trust prompt if you recognize this checkout. After changing `server\.env`, restart the MCP server so it reloads the file.
 3. In Copilot Chat **Agent** mode, enable the `agile_*` tools in the tool picker if needed. Ask: “Use `agile_part_info` to look up part `<part-number>` and show its manufacturer rows.” The other tools cover where-used, BOM, search, and attachments; see the [README](README.md#tools).
 
-`agile_attachments_download` saves files only to an absolute folder that already exists, never replaces an existing file unless the request says `overwrite=true`, and never opens downloaded files.
+`agile_attachments_download` saves files to `%USERPROFILE%\Downloads\Agile` (or `AGILE_DOWNLOAD_DIR`) unless you name another absolute folder that already exists, never replaces an existing file unless the request says `overwrite=true`, and never opens downloaded files.
 
 The MCP client launches the server as a local child process over **stdio**. There is no MCP HTTP listener or MCP token. The child process makes HTTPS SOAP requests to Agile when you call the tool.
 
@@ -194,7 +195,8 @@ read-only Agile account configured on that server, so give the MCP token
 only to users authorized to see that account's data.
 
 The remote server also offers `agile_attachments_download`. It saves files on
-the **server host**, into any existing absolute folder the caller names, under
+the **server host**, into any existing absolute folder the caller names (or
+the server's default download folder when none is named), under
 the server process's Windows account. Run the server under a low-privilege
 account that can write only to the folders you want remote users to use.
 

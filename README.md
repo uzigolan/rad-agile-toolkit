@@ -38,7 +38,7 @@ To run the stdio server manually in PowerShell:
 | `agile_where_used` | Parent assemblies, direct or all levels up to top-level products, with quantity, RefDes, lifecycle, and BOM path |
 | `agile_bom` | Single-level or multi-level BOM with quantity, RefDes, and revision |
 | `agile_attachments_list` | Files attached to an item: name, type, size, revision, date |
-| `agile_attachments_download` | Save selected attachments to an existing local folder; never overwrites without `overwrite=true` (over HTTP, the folder is on the server host) |
+| `agile_attachments_download` | Save selected attachments to `%USERPROFILE%\Downloads\Agile` (or a folder you name); never overwrites without `overwrite=true` (over HTTP, the folder is on the server host) |
 
 All tools are read-only toward Agile and use the configured user's own
 privileges. Lists are paged (`total`, `truncated`, `next_offset`), and errors
@@ -56,7 +56,7 @@ Call `agile_part_info` with your part number, or try the Python client:
 
 Example prompts: "Where is IC-ADN4661BR used, all levels up to the products?",
 "Show the multi-level BOM of ASSEMBLY-X", "Find Agile parts with MPN ADN4661",
-"List the attachments of IC-ADN4661BR and download the datasheet to C:\Temp\agile".
+"List the attachments of IC-ADN4661BR and download the datasheet".
 See the [API mapping](docs/api-groups.md) for the Agile calls and field configuration.
 
 ## Build a pack

@@ -32,13 +32,16 @@ def register_attachment_tools(mcp: FastMCP, allow_downloads: bool = True) -> Non
     @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True})
     def agile_attachments_download(
         part: str,
-        folder: str,
         row_ids: Annotated[list[str] | None, Field(max_length=50)] = None,
         file_names: Annotated[list[str] | None, Field(max_length=50)] = None,
+        folder: str | None = None,
         overwrite: bool = False,
     ) -> dict[str, Any]:
-        """Download selected attachments of an Agile item into an existing local folder.
+        """Download selected attachments of an Agile item to a local folder.
 
+        Leave folder empty to use the default folder (AGILE_DOWNLOAD_DIR, otherwise
+        Downloads\\Agile in the user's profile; created if missing). Only pass folder
+        when the user names one; it must be an absolute path to an existing folder.
         Select files by row_id or exact name from agile_attachments_list; nothing is
         downloaded without a selection. Existing files are never replaced unless
         overwrite=true: ask the user first when a file reports status "exists".
